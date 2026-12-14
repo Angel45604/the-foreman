@@ -4,11 +4,13 @@ import { mkdtempSync, mkdirSync, cpSync, symlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { isMain } from './is-main.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const runPreflight = (path) => execFileSync(process.execPath, [path], { encoding: 'utf8' }).toString();
+// Read stdout whatever the exit code: preflight exits 1 when the running user's
+// ~/.claude/settings.json lacks the deny rails, and this test only proves that it prints.
+const runPreflight = (path) => spawnSync(process.execPath, [path], { encoding: 'utf8' }).stdout;
 
 test('isMain: true for this module when argv1 is its own literal path', () => {
   assert.equal(isMain(import.meta.url, join(HERE, 'is-main.test.mjs')), true);
