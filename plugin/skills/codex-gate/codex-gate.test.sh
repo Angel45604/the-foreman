@@ -628,7 +628,9 @@ retune_gate_dial_ops() { # <script> <modelOp> <model> <effortOp> <effort> <fastO
 # exactly the false-green the audit proved by injecting a `touch`.
 file_stamp() { # <path> -> "<mtime>|<inode>", or "ABSENT"
   [ -e "$1" ] || { printf 'ABSENT'; return 0; }
-  stat -f '%Fm|%i' "$1" 2>/dev/null || stat -c '%.9Y|%i' "$1" 2>/dev/null
+  # GNU first: GNU `stat -f` means --file-system, so it would print volatile filesystem
+  # counters (free blocks/inodes) for "$1" instead of failing over. BSD rejects -c.
+  stat -c '%.9Y|%i' "$1" 2>/dev/null || stat -f '%Fm|%i' "$1" 2>/dev/null
 }
 
 # Helper: reset the argv log between assertions
